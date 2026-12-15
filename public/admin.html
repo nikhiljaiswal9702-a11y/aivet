@@ -1,0 +1,350 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI model settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  .instructions{
+    text-align: center;
+  }
+  :root{
+    --ink:#1d2a2c; --muted:#5d6b6d; --paper:#f4f6f3; --card:#ffffff; --line:#d8dfdb;
+    --teal:#0e6a64; --teal-soft:#e0f0ee; --amber:#9a5a00; --amber-soft:#fdf0d9;
+    --red:#a3261f; --red-soft:#fbe5e3; --green:#1c6b2e; --green-soft:#e1f2e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    padding:18px 28px;background:var(--ink);color:#fff}
+  header h1{font-size:20px;margin:0;font-weight:600}
+  header p{margin:2px 0 0;color:#b9c8c9;font-size:13px}
+  main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);padding:7px 13px;font-weight:500}
+  button:hover:not(:disabled){border-color:var(--teal)}
+  button:disabled{opacity:.55;cursor:wait}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.ghost{background:transparent;color:#fff;border-color:#4d6163}
+  :focus-visible{outline:3px solid #66b8b0;outline-offset:2px}
+  input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;
+    padding:7px 9px;background:#fff;width:100%}
+  textarea{resize:vertical;min-height:64px}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+  .hidden{display:none!important}
+
+  #login{max-width:360px;margin:70px auto;background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:26px}
+  #login h2{margin:0 0 14px;font-size:20px}
+  #login div{margin-bottom:12px}
+  .err{color:var(--red);font-size:14px;margin-top:8px}
+
+  #refreshResult{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .pill{font-size:13px;padding:3px 10px;border-radius:99px;font-weight:500}
+  .pill.ok{background:var(--green-soft);color:var(--green)}
+  .pill.bad{background:var(--red-soft);color:var(--red)}
+  .pill.sug{background:var(--teal-soft);color:var(--teal)}
+  .pill.warn{background:var(--amber-soft);color:var(--amber)}
+
+  .feature{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    margin-bottom:22px;overflow:hidden}
+  .fhead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;
+    gap:8px 14px;align-items:baseline;justify-content:space-between}
+  .fhead h2{font-size:18px;margin:0}
+  .fhead span{color:var(--muted);font-size:13px}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .slot{padding:18px 20px}
+  .slot + .slot{border-left:1px solid var(--line)}
+  .slot h3{font-size:14px;margin:0 0 12px;font-weight:600}
+  .row{display:grid;grid-template-columns:130px 1fr;gap:10px;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+  .chip{font-size:12.5px;padding:3px 9px;border-radius:6px;background:var(--teal-soft);
+    color:var(--teal);border:1px solid transparent;cursor:pointer}
+  .chip:hover{border-color:var(--teal)}
+  .chiplabel{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .verify{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:34px}
+  .current{font-size:13px;color:var(--muted);word-break:break-all;margin-bottom:10px}
+  .current b{color:var(--ink);font-weight:600}
+  .factions{padding:14px 20px;border-top:1px solid var(--line);background:#fafbfa;
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .saved{color:var(--green);font-size:14px}
+  .test{padding:16px 20px;border-top:1px solid var(--line)}
+  .test .tr{display:flex;gap:10px;align-items:flex-start}
+  .answer{white-space:pre-wrap;background:var(--paper);border-radius:8px;padding:12px 14px;
+    margin-top:12px;font-size:14px;max-height:340px;overflow:auto}
+  .meta{font-size:13px;color:var(--muted);margin-top:10px}
+  @media (max-width:760px){
+    .slots{grid-template-columns:1fr}
+    .slot + .slot{border-left:0;border-top:1px solid var(--line)}
+    .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>AI model settings</h1>
+    <p>Choose which model runs each AI feature. Verify a model before you save it.</p>
+  </div>
+  
+  <div id="headActions" class="hidden">
+    <button class="primary" id="btnRefresh">Refresh models</button>
+    <button class="ghost" id="btnLogout">Log out</button>
+  </div>
+</header>
+<div class="instructions">
+  <h3>
+  <p style="margin:0 0 18px;color:var(--muted)">Pick a <b>Main model</b> to answer chats and a <b>Fallback model</b> that takes over if the main one fails. Click <b>Verify model</b> on both, then <b>Save settings</b>.</p>
+</h3>
+</div>
+
+
+<section id="login" class="hidden">
+  <h2>Admin login</h2>
+  <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+  <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+  <button class="primary" id="btnLogin">Log in</button>
+  <div class="err" id="loginErr"></div>
+</section>
+
+<main id="app" class="hidden">
+  <div id="refreshResult"></div>
+  <div id="features"></div>
+</main>
+
+<script>
+const PROVIDERS = ['nvidia', 'openrouter', 'openai'];
+const NOT_CHAT = /embed|rerank|guard|safety|clip|gliner|detector|whisper|tts|stt|moderation|parse|ocr|diffusion/i;
+
+let token = sessionStorage.getItem('aivet_token');
+let models = {};        // provider -> [model]
+let features = [];      // from /features
+let suggestions = {};   // feature -> provider -> [modelId]
+let sel = {};           // feature -> {primary:{provider,modelId}, fallback:{provider,modelId}}
+let verified = {};      // "provider/modelId" -> {ok, ms, error} | {pending:true}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api/' + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(opts.headers || {}) },
+  });
+  if (res.status === 401 || res.status === 403) { logout(); throw new Error('Admin login required'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
+  return data;
+}
+
+/* ---------- login ---------- */
+function showLogin() {
+  $('login').classList.remove('hidden');
+  $('app').classList.add('hidden');
+  $('headActions').classList.add('hidden');
+}
+function logout() { sessionStorage.removeItem('aivet_token'); token = null; showLogin(); }
+
+$('btnLogin').onclick = async () => {
+  $('loginErr').textContent = '';
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    if (data.user.role !== 'admin') throw new Error('This account is not an admin.');
+    token = data.token; sessionStorage.setItem('aivet_token', token);
+    start();
+  } catch (e) { $('loginErr').textContent = e.message; }
+};
+$('btnLogout').onclick = logout;
+
+/* ---------- data ---------- */
+async function loadAll() {
+  features = await api('ai/features');
+  for (const p of PROVIDERS) models[p] = await api('ai/models?provider=' + p);
+  suggestions = {};
+  for (const f of features) {
+    suggestions[f.key] = {};
+    for (const p of PROVIDERS) {
+      try {
+        const r = await api('ai/suggestions/' + f.key + '?provider=' + p);
+        suggestions[f.key][p] = r.suggested.map((m) => m.modelId);
+      } catch { suggestions[f.key][p] = []; }
+    }
+    const s = f.selected;
+    sel[f.key] = {
+      primary:  { provider: s?.provider || 'nvidia', modelId: s?.modelId || '' },
+      fallback: { provider: s?.fallbackProvider || 'openrouter', modelId: s?.fallbackModelId || '' },
+    };
+  }
+}
+
+/* ---------- rendering ---------- */
+function renderAll() {
+  $('features').innerHTML = features.map((f) => `
+    <article class="feature" id="feat-${f.key}">
+      <div class="fhead">
+        <h2>${esc(f.label)}</h2>
+        <span>Needs: ${f.needs.map((n) => n.replace('_', ' ')).join(', ')}</span>
+      </div>
+      <div class="slots">
+        <div class="slot" id="slot-${f.key}-primary"></div>
+        <div class="slot" id="slot-${f.key}-fallback"></div>
+      </div>
+      <div class="factions">
+        <button class="primary" data-save="${f.key}">Save settings</button>
+        <span class="saved" id="saved-${f.key}"></span>
+      </div>
+      <div class="test">
+        <label for="prompt-${f.key}">Try this feature with its saved settings</label>
+        <div class="tr">
+          <textarea id="prompt-${f.key}" placeholder="${esc(samplePrompt(f.key))}"></textarea>
+          <button data-test="${f.key}">Run test</button>
+        </div>
+        <div id="out-${f.key}"></div>
+      </div>
+    </article>`).join('');
+  features.forEach((f) => { renderSlot(f.key, 'primary'); renderSlot(f.key, 'fallback'); });
+  document.querySelectorAll('[data-save]').forEach((b) => b.onclick = () => save(b.dataset.save));
+  document.querySelectorAll('[data-test]').forEach((b) => b.onclick = () => runTest(b.dataset.test, b));
+}
+
+function samplePrompt(key) {
+  return {
+    chatbot: 'Hi! Can you explain what you can help me with?',
+  }[key] || 'Hello';
+}
+
+function renderSlot(fk, kind) {
+  const box = $(`slot-${fk}-${kind}`);
+  const cur = sel[fk][kind];
+  const sug = suggestions[fk][cur.provider] || [];
+  const list = (models[cur.provider] || []).filter((m) => !NOT_CHAT.test(m.modelId));
+  const q = (box.querySelector('.q')?.value || '').toLowerCase();
+  const shown = list.filter((m) => m.modelId.toLowerCase().includes(q));
+  const sugShown = shown.filter((m) => sug.includes(m.modelId));
+  const rest = shown.filter((m) => !sug.includes(m.modelId));
+  const known = list.some((m) => m.modelId === cur.modelId);
+  const key = cur.provider + '/' + cur.modelId;
+  const v = verified[key];
+
+  const opt = (m, star) => `<option value="${esc(m.modelId)}" ${m.modelId === cur.modelId ? 'selected' : ''}>${star ? '★ ' : ''}${esc(m.modelId)}${m.isFree ? ' (free)' : ''}</option>`;
+
+  box.innerHTML = `
+    <h3>${kind === 'primary' ? 'Main model' : 'Fallback model (used if the main one fails)'}</h3>
+    <div class="current">Saved: <b>${esc(savedLabel(fk, kind))}</b></div>
+    <div class="row">
+      <div><label>Provider</label>
+        <select class="prov">${PROVIDERS.map((p) => `<option ${p === cur.provider ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+      <div><label>Search models</label><input class="q" placeholder="Type to filter, e.g. nemotron" value="${esc(q)}"></div>
+    </div>
+    <label>Model</label>
+    <select class="mod">
+      <option value="">Select a model</option>
+      ${!known && cur.modelId ? `<option value="${esc(cur.modelId)}" selected>${esc(cur.modelId)} (not in list)</option>` : ''}
+      ${sugShown.length ? `<optgroup label="Suggested for this feature">${sugShown.map((m) => opt(m, true)).join('')}</optgroup>` : ''}
+      <optgroup label="All models (${rest.length})">${rest.map((m) => opt(m, false)).join('')}</optgroup>
+    </select>
+    ${sug.length ? `<div class="chiplabel">Suggested for this feature. Click to select:</div>
+      <div class="chips">${sug.slice(0, 6).map((id) => `<button class="chip" data-pick="${esc(id)}">${esc(id)}</button>`).join('')}</div>`
+      : `<div class="chiplabel">No suggestions for ${cur.provider}. Refresh models first.</div>`}
+    <div class="verify">
+      <button class="vbtn" ${!cur.modelId || v?.pending ? 'disabled' : ''}>Verify model</button>
+      ${v?.pending ? '<span class="pill warn">Checking…</span>' : ''}
+      ${v && !v.pending ? (v.ok ? `<span class="pill ok">Works · ${(v.ms / 1000).toFixed(1)}s</span>`
+        : `<span class="pill bad" title="${esc(v.error)}">Failed · ${esc((v.error || '').slice(0, 70))}</span>`) : ''}
+    </div>`;
+
+  box.querySelector('.prov').onchange = (e) => { cur.provider = e.target.value; cur.modelId = ''; box.querySelector('.q').value = ''; renderSlot(fk, kind); };
+  box.querySelector('.mod').onchange = (e) => { cur.modelId = e.target.value; renderSlot(fk, kind); };
+  box.querySelector('.q').oninput = () => {
+    const pos = box.querySelector('.q').selectionStart;
+    renderSlot(fk, kind);
+    const el = box.querySelector('.q'); el.focus(); el.setSelectionRange(pos, pos);
+  };
+  box.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { cur.modelId = b.dataset.pick; renderSlot(fk, kind); });
+  box.querySelector('.vbtn').onclick = () => verify(fk, kind);
+}
+
+function savedLabel(fk, kind) {
+  const s = features.find((f) => f.key === fk).selected;
+  if (!s) return 'nothing saved yet';
+  return kind === 'primary'
+    ? `${s.provider} / ${s.modelId}`
+    : (s.fallbackProvider ? `${s.fallbackProvider} / ${s.fallbackModelId}` : 'none');
+}
+
+/* ---------- actions ---------- */
+async function verify(fk, kind) {
+  const { provider, modelId } = sel[fk][kind];
+  const key = provider + '/' + modelId;
+  verified[key] = { pending: true };
+  renderSlot(fk, kind);
+  try {
+    verified[key] = await api('ai/models/verify', { method: 'POST', body: JSON.stringify({ provider, modelId }) });
+  } catch (e) { verified[key] = { ok: false, error: e.message }; }
+  features.forEach((f) => ['primary', 'fallback'].forEach((k) => {
+    const c = sel[f.key][k]; if (c.provider + '/' + c.modelId === key) renderSlot(f.key, k);
+  }));
+}
+
+async function save(fk) {
+  const { primary, fallback } = sel[fk];
+  const out = $('saved-' + fk);
+  if (!primary.modelId) { out.style.color = 'var(--red)'; out.textContent = 'Select a main model first.'; return; }
+  try {
+    const body = { provider: primary.provider, modelId: primary.modelId };
+    if (fallback.modelId) { body.fallbackProvider = fallback.provider; body.fallbackModelId = fallback.modelId; }
+    const s = await api('ai/settings/' + fk, { method: 'PUT', body: JSON.stringify(body) });
+    features.find((f) => f.key === fk).selected = s;
+    renderSlot(fk, 'primary'); renderSlot(fk, 'fallback');
+    out.style.color = 'var(--green)'; out.textContent = 'Saved';
+    setTimeout(() => { out.textContent = ''; }, 3000);
+  } catch (e) { out.style.color = 'var(--red)'; out.textContent = e.message; }
+}
+
+async function runTest(fk, btn) {
+  const prompt = $('prompt-' + fk).value.trim() || samplePrompt(fk);
+  const out = $('out-' + fk);
+  btn.disabled = true; out.innerHTML = '<div class="meta">Running…</div>';
+  try {
+    const r = await api('ai/test', { method: 'POST', body: JSON.stringify({ feature: fk, prompt }) });
+    out.innerHTML = `<div class="meta">Answered by <b>${esc(r.provider)} / ${esc(r.model)}</b></div>
+      <div class="answer">${esc(r.text || '(empty reply)')}</div>`;
+  } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  btn.disabled = false;
+}
+
+$('btnRefresh').onclick = async () => {
+  const b = $('btnRefresh'); b.disabled = true; b.textContent = 'Refreshing…';
+  try {
+    const r = await api('ai/models/refresh', { method: 'POST' });
+    $('refreshResult').innerHTML = Object.entries(r).map(([p, v]) => v.ok
+      ? `<span class="pill ok">${p}: ${v.count} models</span>`
+      : `<span class="pill bad" title="${esc(v.error)}">${p}: ${esc(v.error.slice(0, 60))}</span>`).join('');
+    await loadAll(); renderAll();
+  } catch (e) { $('refreshResult').innerHTML = `<span class="pill bad">${esc(e.message)}</span>`; }
+  b.disabled = false; b.textContent = 'Refresh models';
+};
+
+/* ---------- start ---------- */
+async function start() {
+  if (!token) return showLogin();
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('headActions').classList.remove('hidden');
+  try { await loadAll(); renderAll(); }
+  catch (e) { if (token) $('features').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+start();
+</script>
+</body>
+</html>
